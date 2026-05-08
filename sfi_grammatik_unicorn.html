@@ -1,0 +1,428 @@
+<!DOCTYPE html>
+<html lang="sv">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SFI Grammatikquiz – Unicorn Miljonär</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Nunito:wght@400;700;900&family=Quicksand:wght@500;700&display=swap');
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0;}
+body{
+  font-family:'Quicksand',sans-serif;
+  min-height:100vh;
+  background: linear-gradient(160deg,#ffe0f7 0%,#ffd6f0 15%,#fce4ff 30%,#e8d5ff 50%,#d5e8ff 70%,#d5f5ff 85%,#d5ffe8 100%);
+  display:flex;flex-direction:column;align-items:center;justify-content:center;
+  padding:16px;position:relative;overflow-x:hidden;
+}
+.blob{position:fixed;border-radius:50%;filter:blur(60px);opacity:0.35;pointer-events:none;z-index:0;animation:drift var(--d,12s) ease-in-out infinite alternate;}
+@keyframes drift{from{transform:translate(0,0);}to{transform:translate(var(--tx,20px),var(--ty,20px));}}
+.sparkle{position:fixed;pointer-events:none;z-index:0;font-size:var(--fs,18px);opacity:0;animation:sparkle-pop var(--d,3s) var(--delay,0s) infinite;}
+@keyframes sparkle-pop{0%,100%{opacity:0;transform:scale(0.5) rotate(0deg);}50%{opacity:0.7;transform:scale(1.2) rotate(180deg);}}
+.container{position:relative;z-index:1;width:100%;max-width:720px;}
+.rainbow-bar{position:fixed;top:0;left:0;right:0;height:7px;background:linear-gradient(90deg,#ff6b6b,#ffa94d,#ffe066,#69db7c,#4dabf7,#cc5de8,#f783ac);z-index:10;}
+#screen-title{text-align:center;animation:popIn 0.7s cubic-bezier(.34,1.56,.64,1);}
+@keyframes popIn{from{opacity:0;transform:scale(0.8);}to{opacity:1;transform:scale(1);}}
+.unicorn-emoji{font-size:72px;display:block;margin-bottom:8px;animation:bounce 2s ease-in-out infinite;}
+@keyframes bounce{0%,100%{transform:translateY(0);}50%{transform:translateY(-10px);}}
+.logo{
+  font-family:'Nunito',sans-serif;font-size:clamp(26px,5.5vw,44px);font-weight:900;
+  background:linear-gradient(90deg,#e64980,#ae3ec9,#4263eb,#0ca678,#f76707,#e64980);
+  background-size:200%;
+  -webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;
+  line-height:1.2;margin-bottom:6px;
+  animation:shimmer 3s linear infinite;
+}
+@keyframes shimmer{to{background-position:200% center;}}
+.subtitle{color:#9c36b5;font-size:15px;margin-bottom:28px;font-weight:600;}
+.prize-chips{display:flex;gap:8px;flex-wrap:wrap;justify-content:center;margin-bottom:28px;}
+.prize-chip{background:white;border:2px solid;border-radius:20px;padding:4px 12px;font-size:12px;font-weight:700;}
+.pc1{border-color:#f783ac;color:#c2255c;}
+.pc2{border-color:#9775fa;color:#6741d9;}
+.pc3{border-color:#4dabf7;color:#1971c2;}
+.pc4{border-color:#69db7c;color:#2f9e44;}
+.pc5{border-color:#ffd43b;color:#e67700;}
+.pc6{border-color:#ff6b6b;color:#c92a2a;}
+.pcgold{border-color:#f59f00;color:#e67700;background:#fff9db;}
+.btn-start{
+  display:inline-block;padding:16px 52px;
+  font-family:'Nunito',sans-serif;font-size:20px;font-weight:900;
+  background:linear-gradient(135deg,#f783ac,#cc5de8,#748ffc);
+  color:white;border:none;border-radius:50px;cursor:pointer;
+  transition:transform 0.15s,box-shadow 0.15s;
+  box-shadow:0 4px 20px rgba(204,93,232,0.4);
+  text-shadow:0 1px 3px rgba(0,0,0,0.2);
+}
+.btn-start:hover{transform:scale(1.06);box-shadow:0 6px 30px rgba(204,93,232,0.6);}
+#screen-game{display:none;animation:popIn 0.4s ease;}
+.top-bar{display:flex;justify-content:space-between;align-items:center;margin-bottom:16px;flex-wrap:wrap;gap:8px;}
+.lifelines{display:flex;gap:8px;}
+.lifeline-btn{
+  width:48px;height:48px;border-radius:50%;border:2.5px solid;
+  background:white;cursor:pointer;font-size:15px;font-weight:700;
+  display:flex;align-items:center;justify-content:center;
+  transition:all 0.2s;box-shadow:0 2px 8px rgba(0,0,0,0.1);
+  position:relative;
+}
+.ll-5050{border-color:#cc5de8;color:#cc5de8;}
+.ll-switch{border-color:#f783ac;color:#f783ac;}
+.ll-skip{border-color:#4dabf7;color:#4dabf7;}
+.lifeline-btn:hover:not(.used){transform:scale(1.12);}
+.lifeline-btn.used{opacity:0.25;cursor:default;border-color:#ccc;color:#ccc;box-shadow:none;}
+.lifeline-label{position:absolute;bottom:-18px;font-size:9px;color:#aaa;white-space:nowrap;font-family:'Quicksand',sans-serif;font-weight:700;text-transform:uppercase;letter-spacing:0.4px;}
+.prize-display{
+  background:linear-gradient(135deg,#fff9db,#ffe3fa);
+  border:2px solid #ffd43b;border-radius:20px;
+  padding:6px 18px;font-family:'Nunito',sans-serif;font-weight:900;
+  color:#e67700;font-size:15px;box-shadow:0 2px 8px rgba(255,180,0,0.2);
+}
+.question-number{text-align:center;color:#9c36b5;font-size:13px;margin-bottom:10px;font-weight:700;text-transform:uppercase;letter-spacing:1px;}
+.question-card{
+  background:white;
+  border:3px solid transparent;
+  background-clip:padding-box;
+  border-radius:24px;padding:28px 24px;text-align:center;margin-bottom:16px;
+  min-height:110px;display:flex;align-items:center;justify-content:center;
+  position:relative;box-shadow:0 4px 24px rgba(204,93,232,0.15);
+}
+.question-card::before{
+  content:'';position:absolute;inset:-3px;border-radius:27px;
+  background:linear-gradient(90deg,#f783ac,#cc5de8,#748ffc,#4dabf7,#69db7c,#ffd43b,#f783ac);
+  background-size:300%;z-index:-1;
+  animation:shimmer 3s linear infinite;
+}
+.question-text{font-family:'Nunito',sans-serif;font-size:clamp(16px,3vw,21px);font-weight:800;color:#2d1b69;line-height:1.4;}
+.hint-text{font-size:12px;color:#9c36b5;margin-top:6px;font-weight:600;}
+.options-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:20px;}
+.option-btn{
+  background:white;border:2.5px solid;border-radius:16px;
+  padding:14px 16px;cursor:pointer;display:flex;align-items:center;gap:12px;
+  text-align:left;transition:all 0.2s;font-family:'Quicksand',sans-serif;
+  color:#2d1b69;font-size:15px;font-weight:600;min-height:58px;
+  box-shadow:0 2px 8px rgba(0,0,0,0.07);
+}
+.opt-A{border-color:#f783ac;}.opt-A:hover:not(:disabled){background:#fff0f6;transform:translateY(-2px);box-shadow:0 4px 16px rgba(247,131,172,0.3);}
+.opt-B{border-color:#cc5de8;}.opt-B:hover:not(:disabled){background:#f8f0ff;transform:translateY(-2px);box-shadow:0 4px 16px rgba(204,93,232,0.3);}
+.opt-C{border-color:#4dabf7;}.opt-C:hover:not(:disabled){background:#e8f4ff;transform:translateY(-2px);box-shadow:0 4px 16px rgba(77,171,247,0.3);}
+.opt-D{border-color:#69db7c;}.opt-D:hover:not(:disabled){background:#ebfbee;transform:translateY(-2px);box-shadow:0 4px 16px rgba(105,219,124,0.3);}
+.option-letter{min-width:30px;height:30px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-family:'Nunito',sans-serif;font-weight:900;font-size:14px;flex-shrink:0;}
+.opt-A .option-letter{background:#ffe0eb;color:#c2255c;}
+.opt-B .option-letter{background:#f3d9fa;color:#862e9c;}
+.opt-C .option-letter{background:#d0ebff;color:#1971c2;}
+.opt-D .option-letter{background:#d3f9d8;color:#2b8a3e;}
+.option-btn.correct{background:#d3f9d8;border-color:#2b8a3e;animation:pulse-green 0.5s ease;}
+.option-btn.wrong{background:#ffe3e3;border-color:#e03131;animation:shake 0.4s ease;}
+.option-btn.dimmed{opacity:0.15;pointer-events:none;}
+.option-btn:disabled{cursor:default;}
+@keyframes pulse-green{0%,100%{box-shadow:0 0 0 rgba(43,138,62,0);}50%{box-shadow:0 0 20px rgba(43,138,62,0.4);}}
+@keyframes shake{0%,100%{transform:translateX(0);}25%{transform:translateX(-6px);}75%{transform:translateX(6px);}}
+.feedback-bar{min-height:30px;text-align:center;font-size:14px;color:#9c36b5;margin-bottom:8px;font-weight:700;}
+.grammar-tip{
+  background:linear-gradient(135deg,#f3d9fa,#d0ebff);
+  border:2px solid #cc5de8;border-radius:14px;padding:12px 16px;
+  font-size:13px;color:#2d1b69;margin-bottom:14px;display:none;line-height:1.6;
+}
+.grammar-tip strong{color:#6741d9;}
+.prize-ladder{background:white;border:2px solid #f3d9fa;border-radius:18px;overflow:hidden;box-shadow:0 2px 12px rgba(204,93,232,0.1);}
+.prize-row{display:flex;align-items:center;justify-content:space-between;padding:7px 16px;border-bottom:1px solid #f8f0ff;font-size:13px;color:#9c36b5;transition:all 0.3s;font-weight:600;}
+.prize-row:last-child{border-bottom:none;}
+.prize-row.current{background:linear-gradient(90deg,#fff9db,#ffe3fa);color:#c2255c;font-weight:800;border-left:4px solid #f783ac;}
+.prize-row.passed{color:#2b8a3e;}
+.prize-row.milestone{color:#6741d9;}
+.prize-num{font-family:'Nunito',sans-serif;font-weight:800;}
+#screen-win,#screen-lose{display:none;text-align:center;animation:popIn 0.6s cubic-bezier(.34,1.56,.64,1);}
+.result-icon{font-size:80px;margin-bottom:12px;animation:bounce 1.5s ease-in-out infinite;}
+.result-title{font-family:'Nunito',sans-serif;font-size:38px;font-weight:900;margin-bottom:6px;}
+.result-prize{
+  font-size:44px;font-family:'Nunito',sans-serif;font-weight:900;
+  background:linear-gradient(90deg,#f783ac,#cc5de8,#748ffc);
+  -webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;
+  margin-bottom:14px;
+}
+.result-msg{color:#6741d9;font-size:15px;margin-bottom:28px;line-height:1.6;font-weight:600;}
+.btn-play{
+  display:inline-block;padding:14px 36px;font-family:'Nunito',sans-serif;
+  font-size:17px;font-weight:900;background:linear-gradient(135deg,#f783ac,#cc5de8);
+  color:white;border:none;border-radius:50px;cursor:pointer;
+  transition:all 0.15s;box-shadow:0 3px 16px rgba(204,93,232,0.35);margin:6px;
+  text-shadow:0 1px 2px rgba(0,0,0,0.15);
+}
+.btn-play:hover{transform:scale(1.05);}
+.btn-alt{
+  display:inline-block;padding:14px 36px;font-family:'Nunito',sans-serif;
+  font-size:17px;font-weight:700;background:white;
+  color:#cc5de8;border:2.5px solid #cc5de8;border-radius:50px;cursor:pointer;
+  transition:all 0.15s;margin:6px;
+}
+.btn-alt:hover{background:#f8f0ff;transform:scale(1.04);}
+.confetti-piece{position:fixed;width:10px;height:10px;border-radius:3px;pointer-events:none;z-index:100;}
+</style>
+</head>
+<body>
+
+<div class="rainbow-bar"></div>
+
+<div class="blob" style="width:300px;height:300px;background:#ffb3de;top:-80px;left:-100px;--d:14s;--tx:30px;--ty:20px;"></div>
+<div class="blob" style="width:250px;height:250px;background:#c8b3ff;top:20%;right:-80px;--d:11s;--tx:-20px;--ty:30px;"></div>
+<div class="blob" style="width:200px;height:200px;background:#b3d9ff;bottom:10%;left:-60px;--d:16s;--tx:25px;--ty:-15px;"></div>
+<div class="blob" style="width:280px;height:280px;background:#b3ffda;bottom:-60px;right:-80px;--d:13s;--tx:-30px;--ty:10px;"></div>
+<div class="blob" style="width:180px;height:180px;background:#fffab3;top:55%;left:40%;--d:10s;--tx:15px;--ty:25px;"></div>
+
+<div id="sparkles"></div>
+
+<div class="container">
+
+  <div id="screen-title">
+    <span class="unicorn-emoji">🦄</span>
+    <div class="logo">Vem vill bli Grammatik-Miljonär?</div>
+    <div class="subtitle">✨ Träna svenska grammatik – SFI-nivå ✨</div>
+    <div class="prize-chips">
+      <span class="prize-chip pc1">100 kr</span>
+      <span class="prize-chip pc2">1 000 kr</span>
+      <span class="prize-chip pcgold">🛡 5 000 kr</span>
+      <span class="prize-chip pc3">50 000 kr</span>
+      <span class="prize-chip pcgold">🛡 100 000 kr</span>
+      <span class="prize-chip pc4">500 000 kr</span>
+      <span class="prize-chip pc1">👑 1 000 000 kr</span>
+    </div>
+    <button class="btn-start" onclick="startGame()">🌈 Spela nu!</button>
+    <p style="color:#b077c9;font-size:12px;margin-top:20px;font-weight:600;">3 hjälpmedel · 15 frågor · Grammatik &amp; ordkunskap</p>
+  </div>
+
+  <div id="screen-game">
+    <div class="top-bar">
+      <div class="lifelines">
+        <button class="lifeline-btn ll-5050" id="ll-5050" onclick="use5050()">50:50<span class="lifeline-label">50:50</span></button>
+        <button class="lifeline-btn ll-switch" id="ll-switch" onclick="useSwitch()">🔄<span class="lifeline-label">Byt fråga</span></button>
+        <button class="lifeline-btn ll-skip" id="ll-skip" onclick="useSkip()">⏭<span class="lifeline-label">Hoppa</span></button>
+      </div>
+      <div class="prize-display" id="prize-display">✨ 0 kr</div>
+    </div>
+    <div class="question-number" id="question-number">Fråga 1 av 15</div>
+    <div class="question-card">
+      <div>
+        <div class="question-text" id="question-text">Laddar...</div>
+        <div class="hint-text" id="hint-text"></div>
+      </div>
+    </div>
+    <div class="feedback-bar" id="feedback-bar"></div>
+    <div class="grammar-tip" id="grammar-tip"></div>
+    <div class="options-grid" id="options-grid"></div>
+    <div class="prize-ladder" id="prize-ladder"></div>
+  </div>
+
+  <div id="screen-win">
+    <div class="result-icon">🦄</div>
+    <div class="result-title" style="background:linear-gradient(90deg,#e64980,#ae3ec9);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;">Grattis!</div>
+    <div class="result-prize">1 000 000 kr! 🌈</div>
+    <div class="result-msg">Fantastiskt! Du svarade rätt på alla 15 frågorna.<br>Du är en riktig Grammatik-Miljonär! 🦄⭐🌈</div>
+    <button class="btn-play" onclick="restartGame()">🌈 Spela igen</button>
+  </div>
+
+  <div id="screen-lose">
+    <div class="result-icon" id="lose-icon">🌧️</div>
+    <div class="result-title" style="color:#e03131;">Åh nej!</div>
+    <div class="result-prize" id="lose-prize">0 kr</div>
+    <div class="result-msg" id="lose-msg">Försök igen!</div>
+    <button class="btn-play" onclick="restartGame()">🦄 Försök igen</button>
+    <button class="btn-alt" onclick="showTitle()">Startsida</button>
+  </div>
+</div>
+
+<script>
+const ALL_QUESTIONS = [
+  {q:"Vilket är rätt? Jag ___ i Sverige.",opts:["bor","bore","borde","buras"],a:0,tip:"<strong>Presens:</strong> 'bo → bor'. Presens används för nuet.",hint:"Verbet 'bo' i presens."},
+  {q:"Välj rätt artikel: ___ bok är röd.",opts:["En","Ett","Den","Det"],a:0,tip:"<strong>Genus:</strong> 'bok' är ett utrum-ord och tar artikeln 'en'.",hint:"En eller ett?"},
+  {q:"Vad är plural av 'en stol'?",opts:["stoler","stolar","stol","stolarna"],a:1,tip:"<strong>Pluralformer:</strong> Ord i grupp 2 tar ofta -ar i plural: stol → stolar.",hint:"Obestämd plural."},
+  {q:"Välj rätt form: Igår ___ jag till skolan.",opts:["gick","gå","går","gången"],a:0,tip:"<strong>Preteritum:</strong> 'gå' är oregelbundet. Dåtidsformen heter 'gick'.",hint:"Verbet 'gå' i dåtid."},
+  {q:"Vilket ord är ett adjektiv?",opts:["springer","snabbt","snabb","snabbhet"],a:2,tip:"<strong>Adjektiv</strong> beskriver substantiv: en snabb bil.",hint:"Adjektiv beskriver substantiv."},
+  {q:"Välj rätt: Det är ___ äpple.",opts:["en","ett","det","den"],a:1,tip:"<strong>Genus:</strong> 'äpple' är ett neutrum-ord och tar artikeln 'ett'.",hint:"En eller ett?"},
+  {q:"Vilket är rätt frågeord? ___ heter du?",opts:["Vad","Vem","Var","Vilken"],a:0,tip:"<strong>Frågeord:</strong> 'Vad heter du?' frågar om ditt namn.",hint:"Fråga om namn."},
+  {q:"Hon är ___ än sin syster. (lång)",opts:["längre","mer lång","lången","störst"],a:0,tip:"<strong>Komparativ:</strong> lång → längre → längst. Aldrig 'mer lång'.",hint:"Jämföra två personer."},
+  {q:"Välj rätt reflexivt pronomen: Han tvättar ___.",opts:["sig","honom","han","sin"],a:0,tip:"<strong>Reflexivt pronomen:</strong> 'sig' används i 3:e person.",hint:"Reflexivt verb."},
+  {q:"Vad är perfektum av 'äta'?",opts:["åt","ätit","äter","har äter"],a:1,tip:"<strong>Perfektum:</strong> 'ha + supinum': Jag har ätit.",hint:"Har + supinum."},
+  {q:"Välj rätt: ___ boken är intressant.",opts:["Den","Det","En","Dess"],a:0,tip:"<strong>Bestämd artikel:</strong> 'bok' är utrum → 'den intressanta boken'.",hint:"Bestämd form med adjektiv."},
+  {q:"Vilket är ett adverb?",opts:["glad","glädje","gladeligen","glädjas"],a:2,tip:"<strong>Adverb</strong> modifierar verb: 'gladeligen' = hur något görs.",hint:"Adverb svarar på 'hur?'"},
+  {q:"Välj rätt preposition: Jag bor ___ Stockholm.",opts:["på","i","till","vid"],a:1,tip:"<strong>Prepositioner:</strong> 'i' används för städer: bo i Stockholm.",hint:"Preposition för stad."},
+  {q:"Välj rätt konjunktion: Jag är trött, ___ jag sover inte.",opts:["och","men","för","eller"],a:1,tip:"<strong>Konjunktioner:</strong> 'men' visar kontrast/motsats.",hint:"Kontrast mellan meningar."},
+  {q:"Välj rätt ordning: ___ (i morgon / jag / ska / resa)",opts:["I morgon ska jag resa","I morgon jag ska resa","Jag ska i morgon resa","Ska jag resa i morgon"],a:0,tip:"<strong>V2-regeln:</strong> Verbet är alltid på plats 2 i svenska meningar.",hint:"V2-regeln på svenska."},
+];
+
+const PRIZES=[100,200,500,1000,5000,10000,25000,50000,100000,200000,500000,1000000];
+const MILESTONES=[4,9];
+let questionQueue=[],currentIdx=0,currentQuestion=null,answered=false,usedLifelines={},safePrize=0;
+
+function getPrize(idx){return idx<=0?0:PRIZES[Math.min(idx-1,PRIZES.length-1)];}
+function formatPrize(n){return n.toLocaleString('sv-SE')+' kr';}
+function shuffle(arr){let a=[...arr];for(let i=a.length-1;i>0;i--){let j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;}
+
+function startGame(){
+  questionQueue=shuffle(ALL_QUESTIONS).slice(0,15);
+  currentIdx=0;usedLifelines={'5050':false,'switch':false,'skip':false};safePrize=0;
+  document.getElementById('screen-title').style.display='none';
+  document.getElementById('screen-game').style.display='block';
+  updateLifelineUI();loadQuestion();
+}
+
+function loadQuestion(){
+  answered=false;currentQuestion=questionQueue[currentIdx];
+  document.getElementById('question-number').textContent='Fråga '+(currentIdx+1)+' av 15';
+  document.getElementById('question-text').textContent=currentQuestion.q;
+  document.getElementById('hint-text').textContent=currentQuestion.hint||'';
+  document.getElementById('feedback-bar').textContent='';
+  document.getElementById('grammar-tip').style.display='none';
+  document.getElementById('prize-display').textContent='✨ '+formatPrize(getPrize(currentIdx));
+  renderOptions();renderLadder();
+}
+
+function renderOptions(){
+  const grid=document.getElementById('options-grid');grid.innerHTML='';
+  const letters=['A','B','C','D'],colors=['opt-A','opt-B','opt-C','opt-D'];
+  currentQuestion.opts.forEach(function(opt,i){
+    const btn=document.createElement('button');
+    btn.className='option-btn '+colors[i];btn.id='opt-'+i;
+    btn.innerHTML='<span class="option-letter">'+letters[i]+'</span><span>'+opt+'</span>';
+    btn.onclick=function(){selectAnswer(i);};
+    grid.appendChild(btn);
+  });
+}
+
+function selectAnswer(idx){
+  if(answered)return;answered=true;
+  const correct=currentQuestion.a;
+  const btns=document.querySelectorAll('.option-btn');
+  btns.forEach(function(b){b.disabled=true;});
+  const tip=document.getElementById('grammar-tip');
+  tip.innerHTML=currentQuestion.tip;
+  if(idx===correct){
+    btns[idx].classList.add('correct');
+    document.getElementById('feedback-bar').textContent='✅ Rätt svar! Bra jobbat! 🌟';
+    tip.style.display='block';
+    setTimeout(function(){nextQuestion();},2200);
+  } else {
+    btns[idx].classList.add('wrong');btns[correct].classList.add('correct');
+    document.getElementById('feedback-bar').textContent='❌ Fel! Rätt svar: '+currentQuestion.opts[correct];
+    tip.style.display='block';
+    setTimeout(function(){gameOver();},2800);
+  }
+}
+
+function nextQuestion(){
+  if(currentIdx>=14){showWin();return;}
+  currentIdx++;
+  MILESTONES.forEach(function(m){if(currentIdx>m)safePrize=getPrize(m+1);});
+  loadQuestion();
+}
+
+function gameOver(){
+  document.getElementById('screen-game').style.display='none';
+  document.getElementById('screen-lose').style.display='block';
+  document.getElementById('lose-prize').textContent=formatPrize(safePrize);
+  document.getElementById('lose-msg').textContent=safePrize>0
+    ?'Du tar hem '+formatPrize(safePrize)+' tack vare din säkra nivå! Fortsätt träna! 💪'
+    :'Ingen vinst den här gången — men du lär dig hela tiden! Försök igen! 🌈';
+  document.getElementById('lose-icon').textContent=safePrize>0?'🌤️':'🌧️';
+}
+
+function showWin(){
+  document.getElementById('screen-game').style.display='none';
+  document.getElementById('screen-win').style.display='block';
+  launchConfetti();
+}
+
+function restartGame(){
+  document.getElementById('screen-win').style.display='none';
+  document.getElementById('screen-lose').style.display='none';
+  startGame();
+}
+function showTitle(){
+  document.getElementById('screen-lose').style.display='none';
+  document.getElementById('screen-title').style.display='block';
+}
+
+function use5050(){
+  if(usedLifelines['5050']||answered)return;
+  usedLifelines['5050']=true;document.getElementById('ll-5050').classList.add('used');
+  const correct=currentQuestion.a;
+  let wrong=shuffle(currentQuestion.opts.map(function(_,i){return i;}).filter(function(i){return i!==correct;})).slice(0,2);
+  wrong.forEach(function(i){document.getElementById('opt-'+i).classList.add('dimmed');});
+}
+function useSwitch(){
+  if(usedLifelines['switch']||answered)return;
+  usedLifelines['switch']=true;document.getElementById('ll-switch').classList.add('used');
+  const used=questionQueue.slice(0,currentIdx+1);
+  const remaining=ALL_QUESTIONS.filter(function(q){return !used.includes(q);});
+  if(remaining.length>0){questionQueue[currentIdx]=shuffle(remaining)[0];loadQuestion();}
+  else{document.getElementById('feedback-bar').textContent='Inga fler frågor att byta till!';usedLifelines['switch']=false;document.getElementById('ll-switch').classList.remove('used');}
+}
+function useSkip(){
+  if(usedLifelines['skip']||answered)return;
+  usedLifelines['skip']=true;document.getElementById('ll-skip').classList.add('used');
+  answered=true;
+  document.getElementById('feedback-bar').textContent='⏭ Frågan hoppades över!';
+  setTimeout(function(){if(currentIdx>=14)showWin();else{currentIdx++;loadQuestion();}},1200);
+}
+function updateLifelineUI(){
+  ['5050','switch','skip'].forEach(function(k){
+    const el=document.getElementById('ll-'+k);
+    if(usedLifelines[k])el.classList.add('used');else el.classList.remove('used');
+  });
+}
+
+function renderLadder(){
+  const ladder=document.getElementById('prize-ladder');
+  const steps=[
+    {label:'15',prize:'1 000 000 kr 👑',milestone:false},
+    {label:'14',prize:'500 000 kr',milestone:false},
+    {label:'13',prize:'250 000 kr',milestone:false},
+    {label:'12',prize:'125 000 kr',milestone:false},
+    {label:'11',prize:'64 000 kr',milestone:false},
+    {label:'10',prize:'32 000 kr 🛡',milestone:true},
+    {label:'9',prize:'16 000 kr',milestone:false},
+    {label:'8',prize:'8 000 kr',milestone:false},
+    {label:'7',prize:'4 000 kr',milestone:false},
+    {label:'6',prize:'2 000 kr',milestone:false},
+    {label:'5',prize:'1 000 kr 🛡',milestone:true},
+    {label:'4',prize:'500 kr',milestone:false},
+    {label:'3',prize:'300 kr',milestone:false},
+    {label:'2',prize:'200 kr',milestone:false},
+    {label:'1',prize:'100 kr',milestone:false},
+  ];
+  ladder.innerHTML=steps.map(function(s,i){
+    const qNum=15-i;
+    const isCurrent=qNum===currentIdx+1,isPassed=qNum<=currentIdx;
+    let cls='prize-row';
+    if(isCurrent)cls+=' current';if(isPassed)cls+=' passed';if(s.milestone)cls+=' milestone';
+    return '<div class="'+cls+'"><span class="prize-num">Fråga '+s.label+'</span><span>'+s.prize+'</span></div>';
+  }).join('');
+}
+
+function launchConfetti(){
+  const colors=['#f783ac','#cc5de8','#748ffc','#4dabf7','#69db7c','#ffd43b','#ff6b6b'];
+  for(var i=0;i<100;i++){
+    (function(i){
+      setTimeout(function(){
+        const c=document.createElement('div');
+        c.className='confetti-piece';
+        c.style.cssText='left:'+Math.random()*100+'vw;top:-10px;background:'+colors[Math.floor(Math.random()*colors.length)]+';transform:rotate('+Math.random()*360+'deg);animation:fall '+(1.5+Math.random()*2)+'s linear forwards;border-radius:'+(Math.random()>0.5?'50%':'3px')+';';
+        document.body.appendChild(c);setTimeout(function(){c.remove();},3500);
+      },i*35);
+    })(i);
+  }
+  if(!document.getElementById('fall-style')){
+    const s=document.createElement('style');s.id='fall-style';
+    s.textContent='@keyframes fall{to{top:110vh;transform:rotate(720deg);}}';
+    document.head.appendChild(s);
+  }
+}
+
+const sparklesEl=document.getElementById('sparkles');
+const sparkleEmojis=['✨','⭐','🌟','💫','🌈','🦄','💜','🩷','🩵'];
+for(var i=0;i<18;i++){
+  const s=document.createElement('div');s.className='sparkle';
+  s.textContent=sparkleEmojis[Math.floor(Math.random()*sparkleEmojis.length)];
+  s.style.cssText='left:'+Math.random()*100+'vw;top:'+Math.random()*100+'vh;--d:'+(2.5+Math.random()*3.5)+'s;--delay:'+Math.random()*5+'s;--fs:'+(14+Math.floor(Math.random()*18))+'px;';
+  sparklesEl.appendChild(s);
+}
+</script>
+</body>
+</html>
